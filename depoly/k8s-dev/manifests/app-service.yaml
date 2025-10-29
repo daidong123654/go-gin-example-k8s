@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-gin-dev-service
+  namespace: go-gin-dev
+  labels:
+    app: go-gin-example
+    environment: development
+spec:
+  selector:
+    app: go-gin-example
+    environment: development
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  type: ClusterIP
+

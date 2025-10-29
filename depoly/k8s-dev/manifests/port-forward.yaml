@@ -1,0 +1,25 @@
+# 端口转发配置 - 用于本地开发访问
+# 使用方法: kubectl port-forward -n go-gin-dev service/go-gin-dev-service 8000:8000
+# 然后访问: http://localhost:8000
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-gin-dev-nodeport
+  namespace: go-gin-dev
+  labels:
+    app: go-gin-example
+    environment: development
+    type: nodeport
+spec:
+  selector:
+    app: go-gin-example
+    environment: development
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    nodePort: 30080  # 可以通过 localhost:30080 访问
+    protocol: TCP
+  type: NodePort
+

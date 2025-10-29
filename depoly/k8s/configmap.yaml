@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: go-gin-example-config
+  namespace: go-gin-example
+data:
+  app.ini: |
+    [app]
+    PageSize = 10
+    JwtSecret = 233
+    PrefixUrl = http://go-gin-example-service:8000
+    
+    RuntimeRootPath = runtime/
+    
+    ImageSavePath = upload/images/
+    # MB
+    ImageMaxSize = 5
+    ImageAllowExts = .jpg,.jpeg,.png
+    
+    ExportSavePath = export/
+    QrCodeSavePath = qrcode/
+    FontSavePath = fonts/
+    
+    LogSavePath = logs/
+    LogSaveName = log
+    LogFileExt = log
+    TimeFormat = 20060102
+    
+    [server]
+    #debug or release
+    RunMode = release
+    HttpPort = 8000
+    ReadTimeout = 60
+    WriteTimeout = 60
+    
+    [database]
+    Type = mysql
+    User = root
+    Password = ${DB_PASSWORD}
+    Host = mysql-service:3306
+    Name = blog
+    TablePrefix = blog_
+    
+    [redis]
+    Host = redis-service:6379
+    Password = ${REDIS_PASSWORD}
+    MaxIdle = 30
+    MaxActive = 30
+    IdleTimeout = 200

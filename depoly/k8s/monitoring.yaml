@@ -1,0 +1,95 @@
+# ServiceMonitor for Prometheus
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: go-gin-example-monitor
+  namespace: go-gin-example
+  labels:
+    app: go-gin-example
+spec:
+  selector:
+    matchLabels:
+      app: go-gin-example
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+
+---
+# PodMonitor for Prometheus
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: go-gin-example-pod-monitor
+  namespace: go-gin-example
+  labels:
+    app: go-gin-example
+spec:
+  selector:
+    matchLabels:
+      app: go-gin-example
+  podMetricsEndpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+
+---
+# Grafana Dashboard ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: go-gin-example-dashboard
+  namespace: go-gin-example
+  labels:
+    grafana_dashboard: "1"
+data:
+  go-gin-example-dashboard.json: |
+    {
+      "dashboard": {
+        "id": null,
+        "title": "Go Gin Example Dashboard",
+        "tags": ["go", "gin", "api"],
+        "style": "dark",
+        "timezone": "browser",
+        "panels": [
+          {
+            "id": 1,
+            "title": "Request Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total[5m])",
+                "legendFormat": "{{method}} {{endpoint}}"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "title": "Response Time",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+                "legendFormat": "95th percentile"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "title": "Error Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total{status=~\"5..\"}[5m])",
+                "legendFormat": "5xx errors"
+              }
+            ]
+          }
+        ],
+        "time": {
+          "from": "now-1h",
+          "to": "now"
+        },
+        "refresh": "30s"
+      }
+    }

@@ -39,11 +39,11 @@ DROP TABLE IF EXISTS `blog_auth`;
 CREATE TABLE `blog_auth` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(50) DEFAULT '' COMMENT '账号',
-  `password` varchar(50) DEFAULT '' COMMENT '密码',
+  `password` varchar(32) DEFAULT '' COMMENT '密码',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
-INSERT INTO `blog_auth` (`id`, `username`, `password`) VALUES ('1', 'test', 'test123');
+INSERT INTO `blog_auth` (`id`, `username`, `password`) VALUES ('1', 'test', 'cc03e747a6afbbcbf8be7668acfebee5');
 
 -- ----------------------------
 -- Table structure for blog_tag

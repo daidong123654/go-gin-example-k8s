@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-gin-example
+  namespace: go-gin-example
+  labels:
+    app: go-gin-example
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: go-gin-example
+  template:
+    metadata:
+      labels:
+        app: go-gin-example
+    spec:
+      containers:
+      - name: go-gin-example
+        image: your-registry/go-gin-example:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-example-secret
+              key: DB_PASSWORD
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-example-secret
+              key: REDIS_PASSWORD
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: config-volume
+          mountPath: /app/conf
+        - name: runtime-volume
+          mountPath: /app/runtime
+        - name: logs-volume
+          mountPath: /app/logs
+        - name: upload-volume
+          mountPath: /app/upload
+        - name: export-volume
+          mountPath: /app/export
+        - name: qrcode-volume
+          mountPath: /app/qrcode
+      volumes:
+      - name: config-volume
+        configMap:
+          name: go-gin-example-config
+      - name: runtime-volume
+        emptyDir: {}
+      - name: logs-volume
+        emptyDir: {}
+      - name: upload-volume
+        emptyDir: {}
+      - name: export-volume
+        emptyDir: {}
+      - name: qrcode-volume
+        emptyDir: {}
+      imagePullSecrets:
+      - name: registry-secret

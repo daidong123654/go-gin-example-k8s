@@ -1,0 +1,63 @@
+# Git相关
+.git
+.gitignore
+.gitattributes
+
+# 文档
+*.md
+docs/
+
+# 测试文件
+*_test.go
+test/
+tests/
+
+# 开发工具
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+tmp/
+temp/
+.tmp/
+
+# 依赖管理
+vendor/
+
+# 构建产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# 运行时文件
+runtime/
+upload/
+export/
+qrcode/
+
+# CI/CD相关
+.gitlab-ci.yml
+.github/
+
+# Kubernetes配置
+depoly/k8s/
+
+# 脚本文件
+scripts/
+
+# 环境配置
+.env
+.env.local
+.env.development
+.env.production

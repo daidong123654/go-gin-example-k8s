@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-gin-dev
+  namespace: go-gin-dev
+  labels:
+    app: go-gin-example
+    environment: development
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-gin-example
+      environment: development
+  template:
+    metadata:
+      labels:
+        app: go-gin-example
+        environment: development
+    spec:
+      containers:
+      - name: go-gin-example
+        image: go-gin-example:dev
+        imagePullPolicy: Never  # 使用本地构建的镜像
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        # 从ConfigMap获取配置
+        - name: RUN_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: RUN_MODE
+        - name: HTTP_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: HTTP_PORT
+        - name: DB_TYPE
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_TYPE
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_PORT
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_NAME
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_USER
+        - name: DB_CHARSET
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DB_CHARSET
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: REDIS_PORT
+        - name: REDIS_DB
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: REDIS_DB
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: LOG_LEVEL
+        - name: DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: go-gin-dev-config
+              key: DEBUG
+        # 从Secret获取敏感信息
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-dev-secret
+              key: DB_PASSWORD
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-dev-secret
+              key: REDIS_PASSWORD
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-dev-secret
+              key: JWT_SECRET
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: go-gin-dev-secret
+              key: API_KEY
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+

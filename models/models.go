@@ -3,12 +3,12 @@ package models
 import (
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/jinzhu/gorm"
 	_ "github.com/jinzhu/gorm/dialects/mysql"
 
 	"github.com/EDDYCJY/go-gin-example/pkg/setting"
-	"time"
 )
 
 var db *gorm.DB
@@ -47,7 +47,8 @@ func Setup() {
 
 // CloseDB closes database connection (unnecessary)
 func CloseDB() {
-	defer db.Close()
+	db.Close()
+	// defer db.Close() // 显得蛋疼
 }
 
 // updateTimeStampForCreateCallback will set `CreatedOn`, `ModifiedOn` when creating
